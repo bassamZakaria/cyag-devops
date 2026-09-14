@@ -35,7 +35,7 @@ output "service_name" {
 
 output "api_endpoint" {
   description = "Endpoint of the HTTP API behind the CloudFront /api/* behaviour."
-  value       = aws_apigatewayv2_api.main.api_endpoint
+  value       = module.api.api_endpoint
 }
 
 output "cloudfront_distribution_id" {

@@ -123,7 +123,7 @@ resource "aws_cloudfront_distribution" "main" {
 
   origin {
     origin_id   = "api"
-    domain_name = replace(aws_apigatewayv2_api.main.api_endpoint, "https://", "")
+    domain_name = module.api.api_domain_name
 
     custom_origin_config {
       http_port              = 80
