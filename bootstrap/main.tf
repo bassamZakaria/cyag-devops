@@ -14,8 +14,7 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project     = "mezan"
-      Environment = var.environment
+      Project = var.project
     }
   }
 }

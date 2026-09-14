@@ -33,7 +33,7 @@ variable "state_bucket" {
 variable "state_lock_table" {
   description = "Bootstrap lock table the deploy role is allowed to lock; the same name passed to -backend-config=dynamodb_table=."
   type        = string
-  default     = "mezan-tfstate-lock"
+  default     = "cyag-tfstate-lock"
 }
 
 variable "deploy_role_admin" {
