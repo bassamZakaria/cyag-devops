@@ -114,8 +114,11 @@ The application repository, `bassamZakaria/mezan-erp`:
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | `AWS_DEPLOY_ROLE_ARN` | `terraform output -raw app_ci_role_arn` |
-| Secret | `CYAG_DEVOPS_DISPATCH_TOKEN` | A token that may `POST /repos/bassamZakaria/cyag-devops/dispatches` |
+| Secret | `AWS_APP_CI_ROLE_ARN` | `terraform output -raw app_ci_role_arn` |
+| Secret | `DEVOPS_DISPATCH_TOKEN` | A fine-grained personal access token scoped to this repository with Contents: read and write, which is what `repository_dispatch` requires |
+| Variable | `ECR_REPOSITORY_URL` | `terraform output -raw ecr_repository_url` |
+| Variable | `WEB_BUCKET` | `terraform output -raw web_bucket` |
+| Variable | `CLOUDFRONT_DISTRIBUTION_ID` | `terraform output -raw cloudfront_distribution_id` |
 
 Both roles are assumed through GitHub's OIDC provider, and each trusts exactly
 `repo:<owner/name>:ref:refs/heads/main`, so no pull-request branch can assume
