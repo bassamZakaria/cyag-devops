@@ -11,7 +11,7 @@ module "web" {
   domain_name               = var.domain
   subject_alternative_names = [local.wildcard]
   aliases                   = [var.domain, local.wildcard]
-  hosted_zone_id            = aws_route53_zone.main.zone_id
+  hosted_zone_id            = module.dns.zone_id
 
   error_responses = [
     {

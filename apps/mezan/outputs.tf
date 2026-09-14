@@ -5,7 +5,7 @@ output "cloudfront_domain" {
 
 output "hosted_zone_name_servers" {
   description = "Nameservers to enter at the registrar for the domain."
-  value       = aws_route53_zone.main.name_servers
+  value       = module.dns.name_servers
 }
 
 output "ecr_repository_url" {
