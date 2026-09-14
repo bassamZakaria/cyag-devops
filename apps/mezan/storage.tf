@@ -17,11 +17,11 @@ resource "aws_efs_file_system" "data" {
 }
 
 resource "aws_efs_mount_target" "data" {
-  count = length(aws_subnet.public)
+  count = length(module.network.public_subnet_ids)
 
   file_system_id  = aws_efs_file_system.data.id
-  subnet_id       = aws_subnet.public[count.index].id
-  security_groups = [aws_security_group.efs.id]
+  subnet_id       = module.network.public_subnet_ids[count.index]
+  security_groups = [module.network.efs_security_group_id]
 }
 
 resource "aws_efs_access_point" "data" {

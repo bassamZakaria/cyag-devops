@@ -171,6 +171,7 @@ variable "alarm_email" {
 locals {
   region        = var.region
   name          = "mezan-${var.environment}"
+  app_port      = 8080
   tenant_domain = coalesce(var.tenant_domain, var.domain)
   wildcard      = "*.${var.domain}"
 }

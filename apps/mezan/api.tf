@@ -5,8 +5,8 @@ resource "aws_apigatewayv2_api" "main" {
 
 resource "aws_apigatewayv2_vpc_link" "main" {
   name               = local.name
-  subnet_ids         = aws_subnet.public[*].id
-  security_group_ids = [aws_security_group.vpc_link.id]
+  subnet_ids         = module.network.public_subnet_ids
+  security_group_ids = [module.network.vpc_link_security_group_id]
 }
 
 resource "aws_apigatewayv2_integration" "app" {

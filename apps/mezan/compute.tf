@@ -222,7 +222,7 @@ resource "aws_ecs_task_definition" "app" {
 
 resource "aws_service_discovery_private_dns_namespace" "main" {
   name = "${local.name}.local"
-  vpc  = aws_vpc.main.id
+  vpc  = module.network.vpc_id
 }
 
 resource "aws_service_discovery_service" "app" {
@@ -268,8 +268,8 @@ resource "aws_ecs_service" "app" {
   }
 
   network_configuration {
-    subnets          = aws_subnet.public[*].id
-    security_groups  = [aws_security_group.app.id]
+    subnets          = module.network.public_subnet_ids
+    security_groups  = [module.network.app_security_group_id]
     assign_public_ip = true
   }
 
