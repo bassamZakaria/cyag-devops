@@ -1,5 +1,5 @@
 resource "aws_ecr_repository" "app" {
-  name                 = "${local.name}-app"
+  name                 = "${var.name}-app"
   image_tag_mutability = "MUTABLE"
 
   image_scanning_configuration {
@@ -14,11 +14,11 @@ resource "aws_ecr_lifecycle_policy" "app" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep the last 10 images."
+        description  = "Keep the last ${var.image_retention_count} images."
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
-          countNumber = 10
+          countNumber = var.image_retention_count
         }
         action = {
           type = "expire"

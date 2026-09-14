@@ -10,7 +10,7 @@ output "hosted_zone_name_servers" {
 
 output "ecr_repository_url" {
   description = "Repository the deploy workflow pushes the application image to."
-  value       = aws_ecr_repository.app.repository_url
+  value       = module.app.ecr_repository_url
 }
 
 output "web_bucket" {
@@ -25,12 +25,12 @@ output "backup_bucket" {
 
 output "cluster_name" {
   description = "ECS cluster running the application task."
-  value       = aws_ecs_cluster.main.name
+  value       = module.app.cluster_name
 }
 
 output "service_name" {
   description = "ECS service running the application task."
-  value       = aws_ecs_service.app.name
+  value       = module.app.service_name
 }
 
 output "api_endpoint" {

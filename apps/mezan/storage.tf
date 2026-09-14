@@ -2,51 +2,6 @@ resource "random_id" "bucket_suffix" {
   byte_length = 3
 }
 
-resource "aws_efs_file_system" "data" {
-  encrypted        = true
-  performance_mode = "generalPurpose"
-  throughput_mode  = "bursting"
-
-  lifecycle_policy {
-    transition_to_ia = "AFTER_30_DAYS"
-  }
-
-  tags = {
-    Name = "${local.name}-data"
-  }
-}
-
-resource "aws_efs_mount_target" "data" {
-  count = length(module.network.public_subnet_ids)
-
-  file_system_id  = aws_efs_file_system.data.id
-  subnet_id       = module.network.public_subnet_ids[count.index]
-  security_groups = [module.network.efs_security_group_id]
-}
-
-resource "aws_efs_access_point" "data" {
-  file_system_id = aws_efs_file_system.data.id
-
-  posix_user {
-    uid = 1000
-    gid = 1000
-  }
-
-  root_directory {
-    path = "/data"
-
-    creation_info {
-      owner_uid   = 1000
-      owner_gid   = 1000
-      permissions = "0755"
-    }
-  }
-
-  tags = {
-    Name = "${local.name}-data"
-  }
-}
-
 resource "aws_s3_bucket" "backup" {
   bucket = "${local.name}-backup-${random_id.bucket_suffix.hex}"
 }
@@ -86,7 +41,7 @@ data "aws_iam_policy_document" "backup" {
 
     principals {
       type        = "AWS"
-      identifiers = [aws_iam_role.task.arn]
+      identifiers = [module.app.task_role_arn]
     }
   }
 
@@ -104,7 +59,7 @@ data "aws_iam_policy_document" "backup" {
     condition {
       test     = "ArnNotEquals"
       variable = "aws:PrincipalArn"
-      values   = [aws_iam_role.task.arn, "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+      values   = [module.app.task_role_arn, "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
     }
   }
 

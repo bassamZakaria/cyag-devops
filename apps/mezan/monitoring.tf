@@ -28,7 +28,7 @@ resource "aws_cloudwatch_metric_alarm" "task_down" {
   alarm_actions       = [aws_sns_topic.alarms[0].arn]
 
   dimensions = {
-    ClusterName = aws_ecs_cluster.main.name
-    ServiceName = aws_ecs_service.app.name
+    ClusterName = module.app.cluster_name
+    ServiceName = module.app.service_name
   }
 }
