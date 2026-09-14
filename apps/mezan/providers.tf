@@ -12,7 +12,9 @@ terraform {
     }
   }
 
-  backend "s3" {}
+  backend "s3" {
+    key = "apps/mezan/demo.tfstate"
+  }
 }
 
 provider "aws" {
