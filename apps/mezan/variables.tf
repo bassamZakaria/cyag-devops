@@ -15,14 +15,31 @@ variable "vpc_cidr" {
   }
 }
 
-variable "github_repository" {
-  description = "owner/name of the GitHub repository the deploy role trusts on refs/heads/main."
+variable "deploy_repository" {
+  description = "owner/name of this infrastructure repository; its workflow on main assumes the deploy role."
   type        = string
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repository))
-    error_message = "github_repository must look like owner/name."
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.deploy_repository))
+    error_message = "deploy_repository must look like owner/name."
   }
+}
+
+variable "app_ci_repository" {
+  description = "owner/name of the Mezan application repository; its workflow on main assumes the app-ci role, which can only push the image, publish the client and invalidate the distribution."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.app_ci_repository == null || can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", coalesce(var.app_ci_repository, "")))
+    error_message = "app_ci_repository must look like owner/name."
+  }
+}
+
+variable "create_oidc_provider" {
+  description = "Creates the account-wide GitHub OIDC provider here; an account holds exactly one, and Mezan is the first Cyag app to need it."
+  type        = bool
+  default     = true
 }
 
 variable "state_bucket" {

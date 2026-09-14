@@ -1,121 +1,22 @@
-resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
-}
+module "github_oidc" {
+  source = "../../modules/github-oidc"
 
-data "aws_iam_policy_document" "github_assume_role" {
-  statement {
-    effect  = "Allow"
-    actions = ["sts:AssumeRoleWithWebIdentity"]
+  name = local.name
 
-    principals {
-      type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
-    }
+  # Mezan is the first Cyag app, so it owns the account's single OIDC provider.
+  # Every app added later passes provider_arn = this module's oidc_provider_arn
+  # with create_provider left false.
+  create_provider = var.create_oidc_provider
 
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:aud"
-      values   = ["sts.amazonaws.com"]
-    }
+  deploy_repository = var.deploy_repository
+  app_ci_repository = var.app_ci_repository
+  deploy_role_admin = var.deploy_role_admin
 
-    # Only a run on main of this repository. A StringLike over refs/* would
-    # let any pull-request branch in the repo assume a role that can deploy.
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/main"]
-    }
-  }
-}
+  region           = local.region
+  state_bucket     = var.state_bucket
+  state_lock_table = var.state_lock_table
 
-resource "aws_iam_role" "deploy" {
-  name               = "${local.name}-deploy"
-  description        = "Assumed by GitHub Actions through OIDC to build, apply and publish."
-  assume_role_policy = data.aws_iam_policy_document.github_assume_role.json
-}
-
-data "aws_iam_policy_document" "deploy" {
-  statement {
-    sid       = "EcrLogin"
-    effect    = "Allow"
-    actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid    = "EcrPush"
-    effect = "Allow"
-    actions = [
-      "ecr:BatchCheckLayerAvailability",
-      "ecr:BatchGetImage",
-      "ecr:CompleteLayerUpload",
-      "ecr:DescribeImages",
-      "ecr:DescribeRepositories",
-      "ecr:GetDownloadUrlForLayer",
-      "ecr:InitiateLayerUpload",
-      "ecr:PutImage",
-      "ecr:UploadLayerPart",
-    ]
-    resources = [module.app.ecr_repository_arn]
-  }
-
-  statement {
-    sid = "EcsDeploy"
-    actions = [
-      "ecs:DescribeServices",
-      "ecs:DescribeTaskDefinition",
-      "ecs:RegisterTaskDefinition",
-      "ecs:UpdateService",
-    ]
-    effect    = "Allow"
-    resources = ["*"]
-  }
-
-  statement {
-    sid       = "WebBucketSync"
-    effect    = "Allow"
-    actions   = ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = [module.web.bucket_arn, "${module.web.bucket_arn}/*"]
-  }
-
-  statement {
-    sid       = "CloudFrontInvalidation"
-    effect    = "Allow"
-    actions   = ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]
-    resources = [module.web.distribution_arn]
-  }
-
-  statement {
-    sid       = "TerraformState"
-    effect    = "Allow"
-    actions   = ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["arn:aws:s3:::${var.state_bucket}", "arn:aws:s3:::${var.state_bucket}/*"]
-  }
-
-  statement {
-    sid       = "TerraformLock"
-    effect    = "Allow"
-    actions   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"]
-    resources = ["arn:aws:dynamodb:${var.region}:${data.aws_caller_identity.current.account_id}:table/${var.state_lock_table}"]
-  }
-}
-
-resource "aws_iam_role_policy" "deploy" {
-  name   = "deploy"
-  role   = aws_iam_role.deploy.id
-  policy = data.aws_iam_policy_document.deploy.json
-}
-
-resource "aws_iam_role_policy_attachment" "deploy_admin" {
-  count = var.deploy_role_admin ? 1 : 0
-
-  role       = aws_iam_role.deploy.name
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
-}
-
-output "deploy_role_arn" {
-  description = "Role ARN for the AWS_DEPLOY_ROLE_ARN repository secret the deploy workflow assumes."
-  value       = aws_iam_role.deploy.arn
+  ecr_repository_arn          = module.app.ecr_repository_arn
+  web_bucket_arn              = module.web.bucket_arn
+  cloudfront_distribution_arn = module.web.distribution_arn
 }

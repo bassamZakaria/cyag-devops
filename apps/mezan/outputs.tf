@@ -42,3 +42,23 @@ output "cloudfront_distribution_id" {
   description = "Distribution the deploy workflow invalidates after a web sync."
   value       = module.web.distribution_id
 }
+
+output "deploy_role_arn" {
+  description = "Role ARN for the AWS_DEPLOY_ROLE_ARN secret of the cyag-devops repository, which runs terraform apply."
+  value       = module.github_oidc.deploy_role_arn
+}
+
+output "app_ci_role_arn" {
+  description = "Role ARN for the AWS_DEPLOY_ROLE_ARN secret of the mezan-erp repository, which pushes the image and publishes the client."
+  value       = module.github_oidc.app_ci_role_arn
+}
+
+output "oidc_provider_arn" {
+  description = "The account's GitHub OIDC provider; pass it to every Cyag app added after Mezan."
+  value       = module.github_oidc.oidc_provider_arn
+}
+
+output "image_tag" {
+  description = "Image tag the running task definition was applied with; the deploy workflow reads it back to re-apply without changing the image."
+  value       = var.image_tag
+}
