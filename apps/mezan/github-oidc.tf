@@ -77,14 +77,14 @@ data "aws_iam_policy_document" "deploy" {
     sid       = "WebBucketSync"
     effect    = "Allow"
     actions   = ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = [aws_s3_bucket.web.arn, "${aws_s3_bucket.web.arn}/*"]
+    resources = [module.web.bucket_arn, "${module.web.bucket_arn}/*"]
   }
 
   statement {
     sid       = "CloudFrontInvalidation"
     effect    = "Allow"
     actions   = ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]
-    resources = [aws_cloudfront_distribution.main.arn]
+    resources = [module.web.distribution_arn]
   }
 
   statement {

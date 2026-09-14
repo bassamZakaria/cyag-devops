@@ -1,6 +1,6 @@
 output "cloudfront_domain" {
   description = "Domain name of the CloudFront distribution; the target of the apex and wildcard alias records."
-  value       = aws_cloudfront_distribution.main.domain_name
+  value       = module.web.distribution_domain_name
 }
 
 output "hosted_zone_name_servers" {
@@ -15,7 +15,7 @@ output "ecr_repository_url" {
 
 output "web_bucket" {
   description = "Bucket the built web client is synced into."
-  value       = aws_s3_bucket.web.id
+  value       = module.web.bucket
 }
 
 output "backup_bucket" {
@@ -40,5 +40,5 @@ output "api_endpoint" {
 
 output "cloudfront_distribution_id" {
   description = "Distribution the deploy workflow invalidates after a web sync."
-  value       = aws_cloudfront_distribution.main.id
+  value       = module.web.distribution_id
 }
