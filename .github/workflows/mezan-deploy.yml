@@ -14,8 +14,13 @@ on:
         required: false
         default: demo
         type: string
+  # `production`, not `main`: a push that touched the infrastructure ran
+  # `terraform apply` straight away. Applying is now the deliberate act of
+  # merging main into production, the same as deploying the Mezan app itself.
+  # The repository_dispatch above still fires when mezan-erp deploys, and that
+  # only happens when mezan-erp's own `production` branch is merged into.
   push:
-    branches: [main]
+    branches: [production]
     paths:
       - apps/mezan/**
       - modules/**
