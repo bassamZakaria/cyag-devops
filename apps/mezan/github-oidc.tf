@@ -7,9 +7,11 @@ module "github_oidc" {
   # Every app added later passes provider_arn = this module's oidc_provider_arn
   # with create_provider left false.
   create_provider = var.create_oidc_provider
+  provider_arn    = var.oidc_provider_arn
 
   deploy_repository = var.deploy_repository
   app_ci_repository = var.app_ci_repository
+  app_ci_branch     = var.app_ci_branch
   deploy_role_admin = var.deploy_role_admin
 
   region           = local.region

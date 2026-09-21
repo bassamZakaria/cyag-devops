@@ -76,6 +76,43 @@ the API origin as `x-mezan-origin`. A request that reaches the API Gateway
 endpoint directly — bypassing CloudFront — carries no such header and gets a
 403.
 
+## The store reviewers' environment
+
+`envs/review.tfvars` is a second, separate stack of the same root — its own
+VPC, Fargate task, EFS disk, CloudFront distribution and hosted zone, under
+the state key `apps/mezan/review.tfstate`. Apple and Google reviewers sign in
+to it from the Mezan phone app, so it differs from `demo` in three ways:
+
+- `review_tenant_code` makes the server seed one tenant with the demo data on
+  its first start and move every account in it onto a PIN generated here
+  (`random_password.review_pin`, stored at `/mezan/review/review-pin`). The
+  PIN published in the mezan-erp repository opens nothing.
+- `support_email` is printed on the privacy and account-deletion pages the
+  store listings link to. Both pages are served by the server under `/legal/*`,
+  which CloudFront routes to the API origin (`api_origin_extra_path_patterns`).
+- There is no basic auth and no cold start: the task is always on and the
+  data lives on EFS, so a reviewer's own writes survive a redeploy.
+
+Before the first apply, replace every `example.invalid` value and the state
+bucket in `envs/review.tfvars`. The domain gets its own hosted zone; if it is a
+subdomain of a zone you already run, add its `hosted_zone_name_servers` as an
+`NS` record in the parent zone. If `demo` was applied first, set
+`create_oidc_provider = false` and `oidc_provider_arn` to demo's output.
+
+```sh
+terraform init -reconfigure \
+  -backend-config="bucket=<state bucket>" \
+  -backend-config="dynamodb_table=cyag-tfstate-lock" \
+  -backend-config="key=apps/mezan/review.tfstate" \
+  -backend-config="region=eu-central-1"
+terraform apply -var-file=envs/review.tfvars -var 'image_tag=<sha>'
+aws ssm get-parameter --name /mezan/review/review-pin --with-decryption \
+  --query Parameter.Value --output text
+```
+
+The workflow applies it on `workflow_dispatch` with `environment: review`, or on
+a `repository_dispatch` whose payload says `"environment": "review"`.
+
 ## How a deploy flows
 
 1. The Mezan repository builds the ARM64 image on a push to `main`, assumes its

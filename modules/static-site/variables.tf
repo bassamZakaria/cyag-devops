@@ -75,6 +75,12 @@ variable "api_origin_path_pattern" {
   default     = "/api/*"
 }
 
+variable "api_origin_extra_path_patterns" {
+  description = "Further path patterns routed to the API origin with the same uncached behaviour, after api_origin_path_pattern."
+  type        = list(string)
+  default     = []
+}
+
 variable "api_origin_custom_header_name" {
   description = "Header CloudFront adds to every request to the API origin, which the origin can require; none is added when null."
   type        = string

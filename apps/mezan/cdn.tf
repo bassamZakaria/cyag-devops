@@ -28,6 +28,12 @@ module "web" {
 
   api_origin_domain_name = module.api.api_domain_name
 
+  # The privacy policy and the account-deletion page (apps/server/src/legal-routes.ts)
+  # are served by the server, signed out, at a URL the store listings print.
+  # Without this behaviour CloudFront sends /legal/* to the web bucket, whose
+  # 404 the error mapping below turns into the SPA's index.html.
+  api_origin_extra_path_patterns = ["/legal/*"]
+
   # requireOriginSecret (apps/server/src/tenant-router.ts) 403s every /api/*
   # request without this header, so a direct hit on the API Gateway
   # endpoint — skipping CloudFront — is refused.

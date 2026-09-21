@@ -29,3 +29,32 @@ resource "aws_ssm_parameter" "origin_secret" {
   type  = "SecureString"
   value = random_password.origin_secret.result
 }
+
+# The store reviewers' PIN for every account in the reviewer tenant. Generated
+# here, never written to a tfvars file; the owner reads it from SSM into the
+# App Store Connect and Play Console review notes.
+resource "random_password" "review_pin" {
+  count = var.review_tenant_code == null ? 0 : 1
+
+  length  = 6
+  special = false
+  upper   = false
+  lower   = false
+  numeric = true
+
+  lifecycle {
+    # apps/server refuses to start on the PIN published in the mezan-erp repository.
+    postcondition {
+      condition     = self.result != "123456"
+      error_message = "The generated reviewer PIN collided with the published demo PIN; taint random_password.review_pin and re-apply."
+    }
+  }
+}
+
+resource "aws_ssm_parameter" "review_pin" {
+  count = var.review_tenant_code == null ? 0 : 1
+
+  name  = "/mezan/${var.environment}/review-pin"
+  type  = "SecureString"
+  value = random_password.review_pin[0].result
+}

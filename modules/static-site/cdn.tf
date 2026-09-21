@@ -75,10 +75,10 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   dynamic "ordered_cache_behavior" {
-    for_each = var.api_origin_domain_name == null ? [] : [var.api_origin_domain_name]
+    for_each = var.api_origin_domain_name == null ? [] : concat([var.api_origin_path_pattern], var.api_origin_extra_path_patterns)
 
     content {
-      path_pattern             = var.api_origin_path_pattern
+      path_pattern             = ordered_cache_behavior.value
       target_origin_id         = "api"
       allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
       cached_methods           = ["GET", "HEAD"]

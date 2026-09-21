@@ -42,6 +42,18 @@ variable "create_oidc_provider" {
   default     = true
 }
 
+variable "oidc_provider_arn" {
+  description = "The account's existing GitHub OIDC provider, for every environment after the first; leave null where create_oidc_provider is true."
+  type        = string
+  default     = null
+}
+
+variable "app_ci_branch" {
+  description = "Branch of app_ci_repository whose workflow may assume the app-ci role; mezan-erp's deploy-aws.yml runs on production."
+  type        = string
+  default     = "production"
+}
+
 variable "state_bucket" {
   description = "Bootstrap state bucket the deploy role is allowed to read and write; the same name passed to -backend-config=bucket=."
   type        = string
@@ -192,4 +204,31 @@ locals {
   log_group_name = "/ecs/mezan-${var.environment}"
   tenant_domain  = coalesce(var.tenant_domain, var.domain)
   wildcard       = "*.${var.domain}"
+}
+
+variable "review_tenant_code" {
+  description = "Code of the store reviewers' tenant the server seeds once with the demo data and a generated PIN; null runs no reviewer tenant."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.review_tenant_code == null || (can(regex("^[a-z0-9][a-z0-9-]{1,39}$", coalesce(var.review_tenant_code, "x"))) && var.review_tenant_code != "demo")
+    error_message = "review_tenant_code must be 2-40 lower-case letters, digits or hyphens, and not demo."
+  }
+
+  validation {
+    condition     = var.review_tenant_code == null || var.support_email != null
+    error_message = "A reviewer tenant needs support_email: the server refuses to start without the account-deletion mailbox."
+  }
+}
+
+variable "support_email" {
+  description = "Support mailbox printed on the privacy and account-deletion pages; required when review_tenant_code is set."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.support_email == null || can(regex("^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$", coalesce(var.support_email, "")))
+    error_message = "support_email must be an e-mail address or null."
+  }
 }

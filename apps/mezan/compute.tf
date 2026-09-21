@@ -22,16 +22,20 @@ module "app" {
 
   secret_parameter_arns = ["arn:aws:ssm:${local.region}:${data.aws_caller_identity.current.account_id}:parameter/mezan/${var.environment}/*"]
 
-  container_environment = [
-    { name = "NODE_ENV", value = "production" },
-    { name = "PORT", value = tostring(local.app_port) },
-    { name = "MEZAN_PLATFORM_DIR", value = "/data" },
-    { name = "MEZAN_SQLITE_EXCLUSIVE", value = "1" },
-    { name = "MEZAN_TENANT_DOMAIN", value = local.tenant_domain },
-    { name = "MEZAN_TRUST_PROXY", value = "1" },
-  ]
+  container_environment = concat(
+    [
+      { name = "NODE_ENV", value = "production" },
+      { name = "PORT", value = tostring(local.app_port) },
+      { name = "MEZAN_PLATFORM_DIR", value = "/data" },
+      { name = "MEZAN_SQLITE_EXCLUSIVE", value = "1" },
+      { name = "MEZAN_TENANT_DOMAIN", value = local.tenant_domain },
+      { name = "MEZAN_TRUST_PROXY", value = "1" },
+    ],
+    var.support_email == null ? [] : [{ name = "MEZAN_SUPPORT_EMAIL", value = var.support_email }],
+    var.review_tenant_code == null ? [] : [{ name = "MEZAN_REVIEW_TENANT_CODE", value = var.review_tenant_code }],
+  )
 
-  container_secrets = [
+  container_secrets = concat([
     {
       name      = "MEZAN_PLATFORM_OWNER_EMAIL"
       valueFrom = aws_ssm_parameter.platform_owner_email.arn
@@ -44,7 +48,9 @@ module "app" {
       name      = "MEZAN_ORIGIN_SECRET"
       valueFrom = aws_ssm_parameter.origin_secret.arn
     },
-  ]
+    ], [
+    for pin in aws_ssm_parameter.review_pin : { name = "MEZAN_REVIEW_PIN", valueFrom = pin.arn }
+  ])
 
   health_check = {
     command = [
